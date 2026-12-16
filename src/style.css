@@ -97,7 +97,6 @@ svg {
 .reveal button {
   pointer-events: auto;
 }
-.mark,
 .count,
 .collection,
 .sound,
@@ -107,7 +106,6 @@ svg {
 .close {
   position: absolute;
 }
-.mark,
 .sound,
 .instructions,
 .status {
@@ -119,21 +117,18 @@ svg {
 .close {
   right: var(--gutter);
 }
-.mark,
 .count,
 .status,
 .close {
   top: var(--gap);
 }
-.mark {
-  font: 950 clamp(29px, 2.69vw, 58px)/0.93 var(--sans);
-  letter-spacing: -0.085em;
-  display: flex;
-  align-items: center;
-  gap: 0.19em;
+.hover-hint {
+  display: none;
 }
-.mark img {
-  height: 1.04em;
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) and (min-aspect-ratio: 3/2) {
+  .hover-hint {
+    display: block;
+  }
 }
 .count > div {
   display: flex;

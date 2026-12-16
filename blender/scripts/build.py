@@ -154,14 +154,8 @@ def cabinet():
                 box(p,(x,y,z),(.291,.24,.28),steel,.026)
                 if j==1: screw(p,x,y,z+.14)
     box(p,(0,.292,0),(4.59,.24,3.929),black,.091)
-    box(p,(0,1.254,0),(4.781,1.807,4.09),white,.148)
-    box(p,(0,2.134,0),(4.767,.116,4.068),ink,.049)
-    box(p,(0,2.234,0),(4.79,.152,4.096),white,.054)
+    box(p,(0,1.34,0),(4.79,1.932,4.096),white,.135)
     for i in [-1,1]:
-        box(p,(i*2.39,1.253,0),(.016,1.43,3.45),rubber)
-        box(p,(i*2.402,1.25,0),(.021,1.406,3.416),white)
-        for k in range(19):
-            box(p,(i*2.419,.99,1.23-k*.128),(.019,.521,.047),black)
         for y in [2.328,6.278]:
             box(p,(2.287*i,y,0),(.124,.115,3.89),black)
         box(p,(i*2.287,4.293,0),(.042,3.94,3.787),glass,n='GLASS_RIGHT' if i>0 else 'GLASS_LEFT')
@@ -191,22 +185,10 @@ def cabinet():
     label(flap,(0,-.29,.032),'P R I Z E',.191,pearl,front,mono)
     for i in [-1,1]: rod(flap,(.091*i,-.446,.033),(0,-.509,.033),.014,white)
     box(chute,(-.949,.604,2.174),(1.991,.064,.198),black)
-    for x in [-2.113,2.113]:
-        for y in [.569,1.555]: screw(p,x,y,2.047)
-    for j in range(9): box(p,(.586+j*.126,1.055,2.049),(.059,.513,.024),black,.013)
-    label(p,(1.091,.677,2.05),'CL-01   /   012',.097,black,front,mono)
-    # Two-piece cap, black perimeter reveal and raised lettering.
-    box(p,(0,6.369,0),(4.786,.186,4.089),black,.061)
-    box(p,(0,6.859,0),(4.88,.937,4.18),white,.166)
-    box(p,(0,7.326,0),(4.637,.069,3.937),black,.031)
-    box(p,(0,7.374,0),(4.577,.066,3.878),white,.031)
-    label(p,(0,6.869,2.104),'CLAW.',.815,ink)
+    # Single molded cap above the glazing seal.
+    box(p,(0,6.369,0),(4.786,.135,4.089),black,.043)
+    box(p,(0,6.887,0),(4.88,1.023,4.18),white,.143)
     for i in [-1,1]:
-        for x in [1.58,1.747,1.914]:
-            box(p,(x*i,6.859,2.097),(.094,.264,.019),black,.008,(0,0,-24))
-        for z in range(11):
-            box(p,(2.44*i,6.854,-1.46+z*.095),(.012,.306,.041),black)
-        for y in [6.591,7.121]: screw(p,i*2.185,y,2.091)
         for y in [6.276,2.33]: box(p,(i*2.22,y,1.97),(.159,.065,.105),steel)
     box(p,(0,6.263,1.727),(4.254,.041,.185),pearl)
     deck=group('DECK',p,(0,2.011,2.391),(22,0,0))
@@ -219,10 +201,6 @@ def cabinet():
     cyl(stick,(0,.199,0),.06,.479,chrome)
     cyl(stick,(0,.38,0),.091,.082,ink)
     ball(stick,(0,.583,0),(.223,.225,.223),grip)
-    for j in range(4):
-        a=group('Direction',base,r=(0,90*j,0))
-        for i in [-1,1]: rod(a,(i*.047,.013,.341),(0,.013,.392),.011,pearl)
-    for j in range(5): box(deck,(-.207+j*.095,.154,0),(.043,.013,.338),rubber)
     for a,h,m in [(.425,.063,steel),(.393,.08,ink),(.365,.092,chrome),(.335,.103,ink)]:
         cyl(deck,(1.167,.151+h/2,0),a,h,m)
     button=group('GRAB_BUTTON',None,(1.167,2.243,2.485),(22,0,0))

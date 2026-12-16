@@ -11,11 +11,9 @@ export const settings = {
   lower: 0.93,
   close: 0.52,
   lift: 1.08,
-  travel: 1.46,
   release: 0.56,
-  return: 1.18,
-  strength: 25,
-  captureRadius: 0.255,
+  strength: 16,
+  captureRadius: 0.198,
   breakDistance: 0.129,
   camera: [5.6, 8.15, 18.8],
   maxDpr: 2,
@@ -41,11 +39,12 @@ const links = [
 const dirs = [30, 150, 270].map(
   (a) => new Vector3(Math.cos((a * Math.PI) / 180), 0, -Math.sin((a * Math.PI) / 180)),
 )
-export type Phase = 'ready' | 'lower' | 'close' | 'lift' | 'travel' | 'release' | 'return'
+export type Phase = 'ready' | 'lower' | 'close' | 'lift' | 'carry' | 'release'
 export class Game {
   world = new R.World({ x: 0, y: -9.81, z: 0 })
   items: Item[] = []
   keys = new Set<string>()
+  joystick = { x: 0, z: 0 }
   x = 0.49
   z = -0.14
   y = top
@@ -54,7 +53,6 @@ export class Game {
   tiltX = 0
   tiltZ = 0
   swing = new Vector3()
-  home = { x: this.x, z: this.z }
   phase: Phase = 'ready'
   time = 0
   depth = 0
@@ -142,8 +140,14 @@ export class Game {
     }
   }
   grab() {
-    if (this.phase !== 'ready' || this.free) return
-    this.home = { x: this.x, z: this.z }
+    if (this.free) return
+    if (this.phase === 'carry') {
+      this.grip = undefined
+      this.vx = this.vz = 0
+      this.setPhase('release')
+      return
+    }
+    if (this.phase !== 'ready') return
     this.vx = this.vz = 0
     this.depth = Math.max(2.374, floor(this.x, this.z)) + 0.986
     this.setPhase('lower')
@@ -156,15 +160,16 @@ export class Game {
   }
   clear() {
     this.keys.clear()
+    this.joystick.x = this.joystick.z = 0
     this.vx = this.vz = 0
     this.drag = undefined
   }
   drive() {
     const on = (s: string) => Number(this.keys.has(s))
-    const dx = on('d') - on('a'),
-      dz = on('s') - on('w')
+    const dx = this.keys.size ? on('d') - on('a') : this.joystick.x,
+      dz = this.keys.size ? on('s') - on('w') : this.joystick.z
     const mag = Math.max(1, Math.hypot(dx, dz))
-    const speed = settings.speed / mag
+    const speed = (this.phase === 'carry' ? settings.speed * 0.7 : settings.speed) / mag
     const ax = (dx * speed - this.vx) * dt * settings.acceleration
     const az = (dz * speed - this.vz) * dt * settings.acceleration
     if ((dx || dz) && !this.vx && !this.vz) this.sound('move')
@@ -274,7 +279,7 @@ export class Game {
     if (this.free) {
       if (this.drag) this.pull(this.drag.item, this.drag.target, new Vector3(), 32)
     } else {
-      if (phase === 'ready') this.drive()
+      if (phase === 'ready' || phase === 'carry') this.drive()
       else {
         this.swing.multiplyScalar(0.93)
         const t = Math.min(1, this.time / settings[phase]),
@@ -286,18 +291,11 @@ export class Game {
         if (phase === 'close' && t === 1) this.setPhase('lift')
         if (phase === 'lift') {
           this.y = this.depth + (top - this.depth) * k
-          if (t === 1) this.setPhase('travel')
-        }
-        if (phase === 'travel' || phase === 'return') {
-          const a = phase === 'travel' ? k : 1 - k
-          this.x = this.home.x + (hole.x - this.home.x) * a
-          this.z = this.home.z + (hole.z - this.home.z) * a
-          if (t === 1) this.setPhase(phase === 'travel' ? 'release' : 'ready')
+          if (t === 1) this.setPhase(this.grip ? 'carry' : 'ready')
         }
         if (phase === 'release') {
-          this.grip = undefined
           this.angles = this.angles.map((a) => Math.min(open, a + (open * dt) / 0.32))
-          if (t === 1) this.setPhase('return')
+          if (t === 1) this.setPhase('ready')
         }
       }
       this.tiltX += (this.vx / settings.speed - this.tiltX) * 0.14
@@ -307,11 +305,12 @@ export class Game {
         const pos = new Vector3(this.x, this.y, this.z)
         this.pull(
           this.grip.item,
-          pos.clone().add(this.grip.offset),
+          pos.clone().add(this.swing).add(this.grip.offset),
           pos.sub(last).divideScalar(dt),
           this.grip.force,
         )
       }
+      if (this.phase === 'carry' && !this.grip) this.setPhase('ready')
     }
     this.world.step()
     if (phase === 'lower' || phase === 'close') this.contacts()

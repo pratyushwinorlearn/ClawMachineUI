@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Canvas, invalidate } from '@react-three/fiber'
 import { NeutralToneMapping, PCFShadowMap } from 'three'
 import { gsap } from 'gsap'
-import { Game, prizes, ready, settings } from './game.ts'
+import { Game, prizes, ready, settings, type Phase } from './game.ts'
 import { Scene } from './Scene.tsx'
 import * as audio from './audio.ts'
 
@@ -55,7 +55,9 @@ function App() {
   const [angle, view] = useState(0)
   const [enabled, sound] = useState(false)
   const [replay, setReplay] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [phase, setPhase] = useState<Phase>('ready')
+  const carrying = phase === 'carry'
+  const busy = phase !== 'ready' && !carrying
   const [notice, setNotice] = useState('')
   const [reduced, reduce] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches)
   const shuffle = useRef(0)
@@ -80,7 +82,7 @@ function App() {
   function reset(ids = owned, free = game.free, again = false) {
     setReplay(again)
     change(new Game(again ? [] : ids, free, free || (!ids.length && grid) ? 0 : ++shuffle.current))
-    setBusy(false)
+    setPhase('ready')
     setGrid(false)
     show('')
     view(0)
@@ -118,7 +120,7 @@ function App() {
   }
   useEffect(() => {
     game.sound = (effect, level) => {
-      if (effect === 'lower' || effect === 'ready') setBusy(effect === 'lower')
+      if (effect === 'lower' || effect === 'carry' || effect === 'release' || effect === 'ready') setPhase(effect)
       audio.sound(effect, level)
     }
     if (import.meta.env.DEV) Object.assign(window, { claw: game })
@@ -245,10 +247,6 @@ function App() {
         </div>
       )}
       <div className="hud" ref={hud} hidden={paused}>
-        <div className="mark">
-          <img src="/claw.svg" alt="" />
-          CLAW.
-        </div>
         <div className="count">
           <div>Collected {progress}</div>
           <div className="meter">
@@ -296,10 +294,16 @@ function App() {
                 <div className="pad">{[...'wasd'].map(pad)}</div>
                 <span>Move claw</span>
               </div>
-              <button className="grab" aria-label="Grab" onClick={grab} disabled={busy || !loaded}>
+              <button
+                className="grab"
+                aria-label={carrying ? 'Release prize' : 'Grab'}
+                onClick={grab}
+                disabled={busy || !loaded}
+              >
                 <kbd>Space</kbd>
-                <span>{busy ? 'Grabbing…' : 'Grab'}</span>
+                <span>{carrying ? 'Drop over chute' : busy ? 'Claw moving…' : 'Grab'}</span>
               </button>
+              <span className="hover-hint">Hover joystick to steer</span>
             </div>
           )}
         </div>

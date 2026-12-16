@@ -38,7 +38,7 @@ export function sound(kind: string, level = 1) {
   } else if (kind === 'drop') tone(275, 63, 0.21, 0.09)
   else if (kind === 'close' || kind === 'release') {
     for (let i = 0; i < 4; i++) tone(612, 189, 0.045, 0.029, i * 0.054, 'triangle')
-  } else if (kind !== 'ready') {
+  } else if (kind !== 'ready' && kind !== 'carry') {
     tone(294, 61, 0.095, 0.1)
     if (kind === 'tick') return
     const lift = kind === 'lift'

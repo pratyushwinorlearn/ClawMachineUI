@@ -87,6 +87,7 @@ function Shadow({
 const up = new T.Vector3(0, 1, 0),
   down = new T.Vector3(0, -1, 0)
 const buttonStart = new T.Vector3(1.167, 2.243, 2.485)
+const joystickCenter = new T.Vector3(-1.23, 2.797, 2.45)
 const swing = new T.Vector3()
 const point = new T.Vector3()
 const dragPlane = new T.Plane(new T.Vector3(0, 0, 1), 0)
@@ -307,12 +308,14 @@ export function Scene({ game: g, paused, inspect, angle, reduced, onReady, onWin
       g.drag = undefined
     }
     el.addEventListener('pointerdown', start)
+    el.addEventListener('pointerleave', releaseJoystick)
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', stop)
     window.addEventListener('pointercancel', stop)
     window.addEventListener('blur', stop)
     return () => {
       el.removeEventListener('pointerdown', start)
+      el.removeEventListener('pointerleave', releaseJoystick)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', stop)
       window.removeEventListener('pointercancel', stop)
@@ -351,13 +354,9 @@ export function Scene({ game: g, paused, inspect, angle, reduced, onReady, onWin
     n.JOYSTICK_LEVER.rotation.set(g.tiltZ * 0.35, 0, -g.tiltX * 0.35)
     n.COLLECTION_FLAP.rotation.x = -Math.sin(Math.PI * g.flap) * 0.87
     const press =
-      g.phase === 'ready'
-        ? 0
-        : g.phase === 'lower'
-          ? Math.min(1, g.time * 14)
-          : g.phase === 'return'
-            ? Math.max(0, 1 - g.time * 5)
-            : 1
+      g.phase === 'lower' || g.phase === 'release'
+        ? Math.sin(Math.PI * Math.min(1, g.time * 5))
+        : 0
     n.GRAB_BUTTON.position.copy(buttonStart).addScaledVector(point.set(0, 0.927, 0.375), -0.077 * press)
     let level = floor(x, z)
     for (let i = 0; i < models.length; i++) {
@@ -384,8 +383,10 @@ export function Scene({ game: g, paused, inspect, angle, reduced, onReady, onWin
     target.current.visible = !g.free && g.phase === 'ready' && level > 1 && (g.aiming || angle === 2)
     target.current.position.set(x, level + 0.025, z)
     const active =
-      g.phase !== 'ready' ||
+      (g.phase !== 'ready' && g.phase !== 'carry') ||
       g.keys.size ||
+      g.joystick.x ||
+      g.joystick.z ||
       g.vx ||
       g.vz ||
       g.drag ||
@@ -418,12 +419,40 @@ export function Scene({ game: g, paused, inspect, angle, reduced, onReady, onWin
     if (!paused && !g.free && e.intersections.some((hit) => n.GRAB_BUTTON.getObjectById(hit.object.id)))
       onGrab()
   }
+  function steer(e: ThreeEvent<PointerEvent>) {
+    if (paused || g.free || e.pointerType !== 'mouse' || (g.phase !== 'ready' && g.phase !== 'carry'))
+      return
+    const center = joystickCenter.clone().project(camera)
+    const rim = new T.Vector3(0, 0.39, 0)
+      .applyQuaternion(camera.quaternion)
+      .add(joystickCenter)
+      .project(camera)
+    const radius = rim.y - center.y
+    const x = ((e.pointer.x - center.x) * size.width) / (radius * size.height)
+    const z = (center.y - e.pointer.y) / radius
+    const distance = Math.hypot(x, z)
+    const gain = distance > 0.19 ? Math.min(1, (distance - 0.19) / 0.62) / distance : 0
+    g.joystick.x = x * gain
+    g.joystick.z = z * gain
+    g.aiming = true
+    invalidate()
+  }
+  function releaseJoystick() {
+    g.joystick.x = g.joystick.z = 0
+    invalidate()
+  }
   return (
     <>
       <Studio />
       <group visible={!inspect}>
         <group ref={stage}>
           <primitive object={machine.scene} onPointerDown={pressButton} />
+          {!g.free && !paused && (
+            <mesh position={joystickCenter} onPointerMove={steer} onPointerOut={releaseJoystick}>
+              <sphereGeometry args={[0.44, 16, 12]} />
+              <meshBasicMaterial visible={false} />
+            </mesh>
+          )}
           <Shadow texture={aotex} scale={10} alpha={0.21} x={0.76} z={-0.29} />
           <Shadow texture={aotex} scale={7.6} alpha={0.49} />
           {[-2, 2].flatMap((x) =>
