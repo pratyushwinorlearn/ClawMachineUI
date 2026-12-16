@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CLAW. • Visual review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fafafa;
+        color: #171717;
+        font:
+          14px Arial,
+          sans-serif;
+      }
+      header,
+      section {
+        width: min(1420px, 92vw);
+        margin: auto;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5vh 0;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        font-size: clamp(30px, 4vw, 78px);
+        letter-spacing: -0.065em;
+      }
+      h2 {
+        font-size: clamp(24px, 2.55vw, 48px);
+        margin-bottom: 24px;
+      }
+      a {
+        color: inherit;
+      }
+      section {
+        padding: 5vh 0;
+        border-top: 1px solid #bbb;
+      }
+      p {
+        line-height: 1.55;
+        max-width: 80ch;
+      }
+      header a,
+      figcaption,
+      small {
+        font: 600 12px/1.4 monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      video,
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      video {
+        max-height: 78vh;
+        background: black;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        padding: 13px 0 8px;
+      }
+      figure img {
+        background: #eee;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      #toys {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      #toys img {
+        padding: 8%;
+        background: #eee;
+      }
+      #product figure:first-child {
+        grid-column: 1/-1;
+      }
+      #detail {
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+        gap: 2em;
+      }
+      #detail figure {
+        max-width: 44%;
+      }
+      #detail img {
+        max-height: 72vh;
+        width: auto;
+        max-width: 100%;
+        border: 1px solid #bbb;
+      }
+      #detail .cursor {
+        background: #eee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        padding: 2em;
+      }
+      #detail .cursor img {
+        border: none;
+      }
+      #detail .cursor img + img {
+        width: 120px;
+      }
+      @media (max-width: 720px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        #toys {
+          grid-template-columns: 1fr 1fr;
+        }
+        #detail {
+          display: block;
+        }
+        #detail figure {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>CLAW.</h1>
+      <a href="http://127.0.0.1:5176/">Open game ↗</a>
+    </header>
+    <section>
+      <h2>One play</h2>
+      <video src="gameplay.mp4" controls playsinline muted preload="metadata" poster="lift.png"></video>
+      <p>
+        Chromium capture at 1440 × 900. The player moves with WASD, presses the cabinet button, wins Ghost and
+        returns to the game. Sound is off.
+      </p>
+    </section>
+    <section>
+      <h2>Browser views</h2>
+      <div class="grid" id="desktop"></div>
+    </section>
+    <section>
+      <h2>Cabinet and mechanism</h2>
+      <p>Blender Cycles · 3840 × 2160 · Select a frame to view it at full resolution.</p>
+      <div class="grid" id="product"></div>
+    </section>
+    <section>
+      <h2>The twelve objects</h2>
+      <div class="grid" id="toys"></div>
+    </section>
+    <section>
+      <h2>Grip and delivery</h2>
+      <div class="grid" id="cycle"></div>
+    </section>
+    <section>
+      <h2>Empty grab</h2>
+      <p>The same controls target the space Ghost occupied before collection.</p>
+      <div class="grid" id="miss"></div>
+    </section>
+    <section>
+      <h2>Collection and Free Mode</h2>
+      <div class="grid" id="extras"></div>
+      <p>
+        Free Mode was tested with twelve IDs preloaded in an isolated browser profile. The separate physics
+        test plays through all twelve deliveries.
+      </p>
+    </section>
+    <section id="detail">
+      <figure>
+        <a href="mobile.png"><img loading="lazy" src="mobile.png" alt="Mobile game" /></a>
+        <figcaption>Touch layout · 390 × 844</figcaption>
+      </figure>
+      <figure>
+        <div class="cursor">
+          <img src="../public/arrow.svg" alt="Native cursor asset" /><img
+            src="../public/arrow.svg"
+            alt="Enlarged cursor"
+          />
+        </div>
+        <figcaption>Silver arrow · actual SVG at 1× and 5×</figcaption>
+        <p>Native CSS cursors are omitted by browser screenshot capture.</p>
+      </figure>
+    </section>
+    <section>
+      <h2>Performance</h2>
+      <p>
+        See the <a href="benchmark.json">compositor timing and GPU samples</a> and the
+        <a href="../README.md">project notes</a> for test conditions.
+      </p>
+    </section>
+    <script>
+      function gallery(id, prefix, pairs) {
+        for (const [file, title] of pairs) {
+          const src = prefix + file + '.png'
+          document
+            .getElementById(id)
+            .insertAdjacentHTML(
+              'beforeend',
+              '<figure><a href="' +
+                src +
+                '"><img src="' +
+                src +
+                '" alt="' +
+                title +
+                '" loading="lazy"></a><figcaption>' +
+                title +
+                '</figcaption></figure>',
+            )
+        }
+      }
+      gallery('desktop', '', [
+        ['hero1080', '1920 × 1080'],
+        ['hero1440', '2560 × 1440'],
+      ])
+      gallery('product', '../blender/renders/', [
+        ['product', 'Three-quarter'],
+        ['front', 'Front'],
+        ['side', 'Side'],
+        ['claw', 'Claw assembly'],
+        ['controls', 'Controls'],
+        ['glass', 'Glazing and frame'],
+        ['chamber', 'Prize chamber'],
+      ])
+      gallery('toys', '../public/collectibles/', [
+        ['duck', '01 Rubber Duck'],
+        ['dog', '02 Balloon Dog'],
+        ['ghost', '03 Ghost'],
+        ['console', '04 Pocket Console'],
+        ['basket', '05 Basketball'],
+        ['astro', '06 Astronaut'],
+        ['melt', '07 Melt'],
+        ['capture', '08 Capture Ball'],
+        ['puzzle', '09 Puzzle Cube'],
+        ['car', '10 Race Car'],
+        ['dino', '11 Dinosaur'],
+        ['mystery', '12 Mystery Cube'],
+      ])
+      gallery('cycle', '', [
+        ['lower', 'Descent'],
+        ['lift', 'Lift'],
+        ['travel', 'Transport'],
+        ['chute', 'Drop into chute'],
+        ['reveal', 'Prize reveal'],
+      ])
+      gallery('miss', '', [
+        ['empty-close', 'Fingers closing'],
+        ['miss', 'Empty return to chute'],
+      ])
+      gallery('extras', '', [
+        ['collection', 'Collection grid'],
+        ['free', 'Free Mode'],
+      ])
+    </script>
+  </body>
+</html>
